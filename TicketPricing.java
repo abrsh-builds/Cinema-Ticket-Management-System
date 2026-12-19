@@ -1,6 +1,6 @@
 
 public interface TicketPricing {
-    double BASE_TICKET_PRICE = 300.0;
+    double BASE_TICKET_PRICE = 200.0;
 
     double calculatePrice();
 }
