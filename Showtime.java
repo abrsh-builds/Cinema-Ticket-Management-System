@@ -16,7 +16,10 @@ public class Showtime {
 
         seats = new ArrayList<>();
 
-        String[] rows = {"A", "B", "C", "D", "E"};
+        String[] rows = {
+            "A", "B", "C", "D", "E",
+            "F", "G", "H", "I", "J"
+        };
         int seatId = 1;
 
         for (String row : rows) {
@@ -95,7 +98,8 @@ public class Showtime {
             }
         }
 
-        System.out.println("Available seats: " + getAvailableSeatsCount());
+        System.out.println("Total Seats: " + seats.size());
+        System.out.println("Available Seats: " + getAvailableSeatsCount());
     }
 
     public void displayShowtime() {
@@ -103,6 +107,7 @@ public class Showtime {
         System.out.println("Movie: " + movie.getTitle());
         System.out.println("Date: " + date);
         System.out.println("Start Time: " + startTime);
+        System.out.println("Total Seats: " + seats.size());
         System.out.println("Available Seats: " + getAvailableSeatsCount());
     }
 }
