@@ -65,7 +65,9 @@ public class Ticket implements TicketPricing {
         System.out.println("Customer: " + customer.getUsername());
         System.out.println("Movie: " + showtime.getMovie().getTitle());
         System.out.println("Date: " + showtime.getDate());
-        System.out.println("Time: " + showtime.getStartTime());
+        System.out.println("Start Time: " + showtime.getStartTime());
+        System.out.println("End Time: " + showtime.getEndTime());
+        System.out.println("End Date: " + showtime.getEndDateTime().toLocalDate());
         System.out.println("Seat: " + seat.getSeatNumber());
         System.out.println("Price: " + price + " birr");
         System.out.println("Payment: " + (isPaid ? "Paid" : "Unpaid"));

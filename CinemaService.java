@@ -1,5 +1,6 @@
 
 import java.util.ArrayList;
+import java.time.format.DateTimeParseException;
 
 public class CinemaService {
     private ArrayList<Movie> movies;
@@ -17,7 +18,17 @@ public class CinemaService {
     }
 
     public void addMovie(String title, String genre, int duration, double rating) {
-        Movie movie = new Movie(nextMovieId++, title, genre, duration, rating);
+        if (title == null || title.trim().isEmpty()
+                || genre == null || genre.trim().isEmpty()) {
+            throw new IllegalArgumentException("Title and genre are required.");
+        }
+        if (duration <= 0) {
+            throw new IllegalArgumentException("Duration must be greater than zero.");
+        }
+        if (!Double.isFinite(rating) || rating < 0 || rating > 10) {
+            throw new IllegalArgumentException("Rating must be between 0 and 10.");
+        }
+        Movie movie = new Movie(nextMovieId++, title.trim(), genre.trim(), duration, rating);
         movies.add(movie);
         System.out.println("Movie added successfully.");
     }
@@ -59,9 +70,22 @@ public class CinemaService {
             return null;
         }
 
-        Showtime showtime = new Showtime(
-            nextShowtimeId++, movie, date, startTime
-        );
+        if (date == null || startTime == null) {
+            throw new IllegalArgumentException("Enter a valid date and time.");
+        }
+        Showtime showtime = new Showtime(nextShowtimeId, movie, date.trim(), startTime.trim());
+        try {
+            for (Showtime existing : showtimes) {
+                if (showtime.getStartDateTime().isBefore(existing.getEndDateTime())
+                        && existing.getStartDateTime().isBefore(showtime.getEndDateTime())) {
+                    throw new IllegalArgumentException("The cinema hall is occupied during this time.");
+                }
+            }
+            showtime.getStartDateTime();
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Use date YYYY-MM-DD and time HH:mm.");
+        }
+        nextShowtimeId++;
 
         showtimes.add(showtime);
         return showtime;
@@ -126,6 +150,10 @@ public class CinemaService {
             throw new InvalidBookingException("This ticket has already been paid.");
         }
 
+        if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) {
+            throw new InvalidBookingException("Invalid payment amount.");
+        }
+
         if (amount < ticket.getPrice()) {
             throw new InvalidBookingException("Insufficient payment.");
         }
@@ -145,6 +173,10 @@ public class CinemaService {
 
         if (ticket.isCancelled()) {
             throw new InvalidBookingException("This ticket is already cancelled.");
+        }
+
+        if (ticket.isPaid()) {
+            throw new InvalidBookingException("Paid tickets cannot be cancelled.");
         }
 
         ticket.setCancelled(true);

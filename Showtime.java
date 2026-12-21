@@ -1,5 +1,8 @@
 
 import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 public class Showtime {
     private int showtimeId;
@@ -43,6 +46,18 @@ public class Showtime {
 
     public String getStartTime() {
         return startTime;
+    }
+
+    public LocalDateTime getStartDateTime() {
+        return LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(startTime));
+    }
+
+    public LocalDateTime getEndDateTime() {
+        return getStartDateTime().plusMinutes(movie.getDuration());
+    }
+
+    public String getEndTime() {
+        return getEndDateTime().toLocalTime().toString();
     }
 
     public ArrayList<Seat> getSeats() {
@@ -107,6 +122,8 @@ public class Showtime {
         System.out.println("Movie: " + movie.getTitle());
         System.out.println("Date: " + date);
         System.out.println("Start Time: " + startTime);
+        System.out.println("End Time: " + getEndTime());
+        System.out.println("End Date: " + getEndDateTime().toLocalDate());
         System.out.println("Total Seats: " + seats.size());
         System.out.println("Available Seats: " + getAvailableSeatsCount());
     }

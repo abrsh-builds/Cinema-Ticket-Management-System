@@ -207,7 +207,11 @@ public class CinemaTest {
         int duration = readInt("Enter duration in minutes: ");
         double rating = readDouble("Enter movie rating: ");
 
-        cinemaService.addMovie(title, genre, duration, rating);
+        try {
+            cinemaService.addMovie(title, genre, duration, rating);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Movie not added: " + e.getMessage());
+        }
     }
 
     private static void displayMovies() {
@@ -225,6 +229,10 @@ public class CinemaTest {
     }
 
     private static void removeMovie() {
+        if (cinemaService.getMovies().isEmpty()) {
+            System.out.println("No movies available.");
+            return;
+        }
         displayMovies();
 
         int movieId = readInt("Enter movie ID to remove: ");
@@ -237,6 +245,10 @@ public class CinemaTest {
     }
 
     private static void addShowtime() {
+        if (cinemaService.getMovies().isEmpty()) {
+            System.out.println("Add a movie first.");
+            return;
+        }
         displayMovies();
 
         int movieId = readInt("Enter movie ID: ");
@@ -247,11 +259,13 @@ public class CinemaTest {
         System.out.print("Enter start time (e.g. 14:30): ");
         String startTime = input.nextLine();
 
-        Showtime showtime = cinemaService.addShowtime(
-            movieId,
-            date,
-            startTime
-        );
+        Showtime showtime;
+        try {
+            showtime = cinemaService.addShowtime(movieId, date, startTime);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Scheduling failed: " + e.getMessage());
+            return;
+        }
 
         if (showtime == null) {
             System.out.println("Movie not found. Showtime was not added.");
@@ -276,6 +290,10 @@ public class CinemaTest {
     }
 
     private static void displayAvailableSeats() {
+        if (cinemaService.getShowtimes().isEmpty()) {
+            System.out.println("No showtimes available.");
+            return;
+        }
         displayShowtimes();
 
         int showtimeId = readInt("Enter showtime ID: ");
@@ -291,6 +309,10 @@ public class CinemaTest {
     }
 
     private static void bookTicket(Customer customer) {
+        if (cinemaService.getShowtimes().isEmpty()) {
+            System.out.println("No showtimes available.");
+            return;
+        }
         displayShowtimes();
 
         int showtimeId = readInt("Enter showtime ID: ");
@@ -305,7 +327,7 @@ public class CinemaTest {
         showtime.displaySeats();
 
         System.out.print("Enter seat number (e.g. A1): ");
-        String seatNumber = input.nextLine();
+        String seatNumber = input.nextLine().trim();
 
         try {
             Ticket ticket = cinemaService.bookTicket(
@@ -362,7 +384,7 @@ public class CinemaTest {
             System.out.print(message);
 
             try {
-                return Integer.parseInt(input.nextLine());
+                return Integer.parseInt(input.nextLine().trim());
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid whole number.");
             }
@@ -374,7 +396,12 @@ public class CinemaTest {
             System.out.print(message);
 
             try {
-                return Double.parseDouble(input.nextLine());
+                double value = Double.parseDouble(input.nextLine().trim());
+                if (!Double.isFinite(value)) {
+                    System.out.println("Please enter a finite number.");
+                    continue;
+                }
+                return value;
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid number.");
             }
